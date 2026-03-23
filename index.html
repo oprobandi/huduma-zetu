@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="sw" id="html-root">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <meta name="description" content="Huduma Zetu — Huduma zote za serikali ya Kenya kwa simu yako ya Android."/>
+  <meta name="theme-color" content="#060D1A"/>
+  <meta property="og:title" content="Huduma Zetu — Serikali Yako, Simu Yako"/>
+  <meta property="og:description" content="Pata huduma zote za serikali kwa simu yako. Hakuna cyber café. Hakuna foleni."/>
+  <meta property="og:type" content="website"/>
+  <title>Huduma Zetu v1.1 — Serikali Yako, Simu Yako</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- OFFLINE BANNER -->
+<div id="offline-banner" class="offline-banner hidden">
+  <span>📵</span>
+  <span id="offline-text" data-i18n="offlineBanner">Uko nje ya mtandao.</span>
+  <button onclick="dismissOfflineBanner()" class="ob-close">✕</button>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<!-- ══════════════════════════
+     ONBOARDING (4 slides)
+══════════════════════════ -->
+<div id="onboarding" class="onboarding-wrap">
+  <div class="ob-progress">
+    <div class="ob-dot active" id="dot-0"></div>
+    <div class="ob-dot" id="dot-1"></div>
+    <div class="ob-dot" id="dot-2"></div>
+    <div class="ob-dot" id="dot-3"></div>
+  </div>
+
+  <!-- Language toggle on onboarding screen -->
+  <div class="ob-lang-row">
+    <div class="lang-toggle">
+      <button class="ltb active ltb-sw" onclick="setLang('sw')">SW</button>
+      <button class="ltb ltb-en"        onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+
+  <button class="ob-skip" onclick="skipOnboarding()" data-i18n="skip">Ruka</button>
+
+  <!-- Slide 0 -->
+  <div class="ob-slide active" id="slide-0">
+    <div class="ob-visual">
+      <div class="ob-globe">🇰🇪</div>
+      <div class="ob-rings"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div></div>
+    </div>
+    <h1 class="ob-title">Karibu <span class="ob-hl" data-i18n="ob0Title">Huduma Zetu</span></h1>
+    <p class="ob-desc" data-i18n-html="ob0Desc">Mfumo wa kwanza wa Kenya unaokusaidia kupata huduma <strong>zote</strong> za serikali kwa simu yako.</p>
+    <button class="btn-p ob-next" onclick="goSlide(1)" data-i18n="ob0Btn">Endelea →</button>
+  </div>
+
+  <!-- Slide 1 -->
+  <div class="ob-slide" id="slide-1">
+    <div class="ob-visual"><div class="ob-icon-big">🤖</div></div>
+    <h2 class="ob-title" data-i18n="ob1Title">Msaidizi wa AI Anazungumza Kiswahili</h2>
+    <p class="ob-desc" data-i18n="ob1Desc">Uliza swali lolote kwa Kiswahili au Kiingereza.</p>
+    <button class="btn-p ob-next" onclick="goSlide(2)" data-i18n="ob0Btn">Endelea →</button>
+    <button class="ob-back" onclick="goSlide(0)" data-i18n="obBack">← Rudi</button>
+  </div>
+
+  <!-- Slide 2 -->
+  <div class="ob-slide" id="slide-2">
+    <div class="ob-visual"><div class="ob-icon-big">📱</div></div>
+    <h2 class="ob-title" data-i18n="ob2Title">Inafanya Kazi Bila Intaneti Nzuri</h2>
+    <p class="ob-desc" data-i18n="ob2Desc">Tumia Huduma Zetu kwenye 2G, 3G, au bila intaneti kabisa.</p>
+    <button class="btn-p ob-next" onclick="goSlide(3)" data-i18n="ob0Btn">Endelea →</button>
+    <button class="ob-back" onclick="goSlide(1)" data-i18n="obBack">← Rudi</button>
+  </div>
+
+  <!-- Slide 3 -->
+  <div class="ob-slide" id="slide-3">
+    <div class="ob-visual"><div class="ob-icon-big">🔒</div></div>
+    <h2 class="ob-title" data-i18n="ob3Title">Data Yako Iko Salama</h2>
+    <p class="ob-desc" data-i18n-html="ob3Desc">Taarifa zako zinasimbwa kikamilifu. Unaweza kuanza <strong>bila kusajiliwa</strong>.</p>
+    <div class="ob-final-btns">
+      <button class="btn-p" onclick="skipOnboarding();openSignup()" data-i18n="obFungua">🚀 Fungua Akaunti Bure</button>
+      <button class="btn-s" onclick="skipOnboarding();openSandbox()" data-i18n="obJaribu">💬 Jaribu Kwanza</button>
+    </div>
+    <button class="ob-back" onclick="goSlide(2)" data-i18n="obBack">← Rudi</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     MAIN APP
+══════════════════════════ -->
+<div id="main-app" class="main-app hidden">
+
+  <!-- NAV -->
+  <nav id="main-nav" class="main-nav">
+    <div class="nav-inner wrap">
+      <a href="#" class="logo" onclick="showView('landing')">
+        Huduma Zetu <span class="logo-dot"></span>
+      </a>
+      <div class="nav-right">
+        <!-- Language toggle in nav -->
+        <div class="lang-toggle">
+          <button class="ltb active ltb-sw" onclick="setLang('sw')">SW</button>
+          <button class="ltb ltb-en"        onclick="setLang('en')">EN</button>
+        </div>
+        <button id="assisted-toggle" class="assisted-btn" onclick="toggleAssisted()">
+          <span>🤝</span><span data-i18n="assistedLabel">Msaada</span>
+        </button>
+        <button class="offline-btn" id="offline-btn" onclick="toggleOffline()">
+          <span id="offline-indicator">🟢</span>
+        </button>
+        <button class="btn-s nav-btn" onclick="openSandbox()" data-i18n="navJaribu">Jaribu</button>
+        <button class="btn-p nav-btn" onclick="openSignup()" data-i18n="navIngia">Ingia / Jiandikishe</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Assisted Mode Banner -->
+  <div id="assisted-banner" class="assisted-banner hidden">
+    <span>🤝</span>
+    <span id="assisted-banner-text" data-i18n="assistedOn">Hali ya Msaada imewashwa.</span>
+    <button onclick="toggleAssisted()" style="margin-left:auto;background:none;border:none;color:inherit;cursor:pointer;font-weight:700;">✕</button>
+  </div>
+
+  <!-- ══════════════════ VIEWS ══════════════════ -->
+
+  <!-- LANDING VIEW -->
+  <div id="view-landing" class="view active">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-photo"></div>
+      <div class="hero-overlay"></div>
+      <div class="wrap hero-grid">
+
+        <div class="hero-content">
+          <div class="badge-pill">
+            <span class="badge-dot"></span>
+            <span data-i18n="heroBadge">🇰🇪 Imeundwa kwa Wakenya, na Wakenya</span>
+          </div>
+          <h1 class="hero-title">
+            <span data-i18n="heroTitle1">Serikali Yako.</span><br>
+            <span class="hl-blue" data-i18n="heroTitle2">Simu Yako.</span><br>
+            <span class="hl-red" data-i18n="heroTitle3">Sasa Hivi.</span>
+          </h1>
+          <p class="hero-sub" data-i18n-html="heroSub">
+            <strong>Hakuna cyber café. Hakuna foleni.</strong> Pata passport, lipa KRA, fanya leseni ya NTSA.
+          </p>
+          <div class="hero-ctas">
+            <button class="btn-p btn-lg pulse-border" onclick="openSignup()" data-i18n="heroAnzaBure">🚀 Anza Bure</button>
+            <button class="btn-s btn-lg" onclick="openSandbox()" data-i18n="heroJaribu">💬 Jaribu Bila Kusajiliwa</button>
+          </div>
+          <div class="social-proof">
+            <div class="avatars">
+              <div class="av" style="background:#1a3a6e;color:#8AABEC;">NK</div>
+              <div class="av" style="background:#4a1010;color:#FF9A9A;">AM</div>
+              <div class="av" style="background:#1a5040;color:#6af5c0;">JO</div>
+              <div class="av" style="background:#2a1a40;color:#c06af5;">WN</div>
+              <div class="av" style="background:#1a4a2e;color:#6af5a0;">BM</div>
+            </div>
+            <div class="proof-text">
+              <strong data-i18n="heroProofNum">Wakenya 50,000+</strong>
+              <span data-i18n="heroProofText">wamesajiliwa kutoka kaunti 47</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHONE MOCKUP -->
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="ps-hdr">
+                <span class="ps-logo">Huduma Zetu</span>
+                <span class="ps-time" id="phone-time">9:41</span>
+              </div>
+              <div class="ps-greet">
+                <strong data-i18n="phoneGreet">Habari, Grace! 👋</strong>
+                <span data-i18n="phoneGreetSub">Unataka msaada na nini?</span>
+              </div>
+              <div class="ps-chat">
+                <div class="ps-bubble bot">Nisaidie kupata passport, KRA PIN, au leseni ya NTSA? 🇰🇪</div>
+              </div>
+              <div class="ps-grid">
+                <div class="ps-card">🛂<span>Passport</span></div>
+                <div class="ps-card">💰<span>KRA</span></div>
+                <div class="ps-card">🚗<span>NTSA</span></div>
+                <div class="ps-card">🎓<span>HELB</span></div>
+              </div>
+              <div class="ps-input">
+                <span data-i18n="phonePlaceholder">Andika au sema...</span>
+                <div class="ps-mic">🎙️</div>
+              </div>
+            </div>
+          </div>
+          <div class="float-badge fb-1">✅ Passport imeidhinishwa!</div>
+          <div class="float-badge fb-2" data-i18n="offlineTip">📵 Inafanya kazi 2G</div>
+          <div class="float-badge fb-3">🗣️ AI ya Kiswahili</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROBLEM -->
+    <section class="section prob-section">
+      <div class="wrap">
+        <div class="sec-hdr center reveal">
+          <span class="sec-label" data-i18n="probLabel">Tatizo Tulilolishughulikia</span>
+          <h2 class="sec-title" data-i18n="probTitle">Kwa nini Wakenya wanahangaika?</h2>
+        </div>
+        <div class="prob-grid reveal">
+          <div class="prob-card">
+            <div class="prob-icon">🏢</div>
+            <h3 data-i18n="prob1Title">Foleni Ndefu</h3>
+            <p data-i18n="prob1Desc">Kutumia siku nzima ofisini kupata huduma moja.</p>
+          </div>
+          <div class="prob-card">
+            <div class="prob-icon">💻</div>
+            <h3 data-i18n="prob2Title">Cyber Café — Gharama na Hatari</h3>
+            <p data-i18n="prob2Desc">Kulazimika kwenda cyber kukusaidia kujaza fomu za eCitizen.</p>
+          </div>
+          <div class="prob-card">
+            <div class="prob-icon">😕</div>
+            <h3 data-i18n="prob3Title">Mifumo Ngumu</h3>
+            <p data-i18n="prob3Desc">Tovuti za serikali zinazchanganya — bila msaada wa Kiswahili.</p>
+          </div>
+        </div>
+        <div class="arrow-down reveal" data-i18n="arrowDown">↓</div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section feat-section" id="features">
+      <div class="feat-photo"></div>
+      <div class="wrap" style="position:relative;z-index:1;">
+        <div class="sec-hdr center reveal">
+          <span class="sec-label" data-i18n="featLabel">Suluhisho</span>
+          <h2 class="sec-title" data-i18n="featTitle">Kila kitu unachohitaji</h2>
+          <p class="sec-sub" data-i18n="featSub">Zana za kisasa zilitengenezwa mahususi kwa mtumiaji wa Android nchini Kenya.</p>
+        </div>
+        <div class="feat-grid reveal">
+          <div class="feat-card big">
+            <div class="fc-icon">🤖</div>
+            <h3 data-i18n="f1Title">Msaidizi wa AI — Kwa Kiswahili</h3>
+            <p data-i18n="f1Desc">Ongea na msaidizi wetu wa akili bandia kwa Kiswahili au Kiingereza.</p>
+            <div class="fc-tags">
+              <span class="fc-tag">🗣️ Sauti</span>
+              <span class="fc-tag">🌍 SW + EN</span>
+              <span class="fc-tag">⚡ Haraka</span>
+            </div>
+          </div>
+          <div class="feat-card">
+            <div class="fc-icon">📵</div>
+            <h3 data-i18n="f2Title">Inafanya Kazi Offline</h3>
+            <p data-i18n="f2Desc">Jaza fomu bila intaneti. Data inasync baadaye.</p>
+            <span class="fc-tag">📶 2G/3G/Offline</span>
+          </div>
+          <div class="feat-card">
+            <div class="fc-icon">💳</div>
+            <h3 data-i18n="f3Title">Lipa kwa M-Pesa</h3>
+            <p data-i18n="f3Desc">Ada zote za serikali zinapokelewa moja kwa moja kupitia M-Pesa.</p>
+            <span class="fc-tag">📱 M-Pesa Native</span>
+          </div>
+          <div class="feat-card">
+            <div class="fc-icon">🤝</div>
+            <h3 data-i18n="f4Title">Hali ya Msaada</h3>
+            <p data-i18n="f4Desc">Vitufe vikubwa na msaada wa sauti kwa watu wanaohitaji usaidizi zaidi.</p>
+            <span class="fc-tag">♿ Upatikanaji</span>
+          </div>
+          <div class="feat-card">
+            <div class="fc-icon">📷</div>
+            <h3 data-i18n="f5Title">Skana Hati</h3>
+            <p data-i18n="f5Desc">Piga picha ya hati yako na app itaipakia moja kwa moja.</p>
+            <span class="fc-tag">📸 Camera Upload</span>
+          </div>
+          <div class="feat-card">
+            <div class="fc-icon">🔒</div>
+            <h3 data-i18n="f6Title">Usalama wa Serikali</h3>
+            <p data-i18n="f6Desc">Data yako inasimbwa kwa mfumo wa kiwango cha benki.</p>
+            <span class="fc-tag">🔐 E2E Encrypted</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section steps-section">
+      <div class="wrap">
+        <div class="sec-hdr center reveal">
+          <span class="sec-label" data-i18n="stepsLabel">Jinsi Inavyofanya Kazi</span>
+          <h2 class="sec-title" data-i18n="stepsTitle">Rahisi kama 1, 2, 3</h2>
+        </div>
+        <div class="steps-grid reveal">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3 data-i18n="s1Title">Chagua Huduma</h3>
+            <p data-i18n="s1Desc">Tafuta au chagua huduma unayotaka.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3 data-i18n="s2Title">AI Inakusaidia</h3>
+            <p data-i18n="s2Desc">Msaidizi wetu wa Kiswahili anakuuliza maswali machache.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3 data-i18n="s3Title">Lipa &amp; Maliza</h3>
+            <p data-i18n="s3Desc">Lipa kwa M-Pesa. Pata uthibitisho wa SMS papo hapo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="section srv-section" id="services">
+      <div class="wrap">
+        <div class="sec-hdr reveal">
+          <span class="sec-label" data-i18n="srvLabel">Huduma Zetu</span>
+          <h2 class="sec-title" data-i18n="srvTitle">Huduma 120+ za Serikali</h2>
+          <p class="sec-sub" data-i18n="srvSub">Tunaendelea kuongeza huduma mpya kila wiki.</p>
+        </div>
+        <div class="srv-chips reveal">
+          <div class="chip active" data-filter="all"  onclick="filterServices('all')"       data-i18n="filterAll">Zote</div>
+          <div class="chip"        data-filter="id"        onclick="filterServices('id')"        data-i18n="filterId">Vitambulisho</div>
+          <div class="chip"        data-filter="tax"       onclick="filterServices('tax')"       data-i18n="filterTax">Kodi</div>
+          <div class="chip"        data-filter="transport" onclick="filterServices('transport')" data-i18n="filterTransport">Usafiri</div>
+          <div class="chip"        data-filter="health"    onclick="filterServices('health')"    data-i18n="filterHealth">Afya</div>
+          <div class="chip"        data-filter="edu"       onclick="filterServices('edu')"       data-i18n="filterEdu">Elimu</div>
+          <div class="chip"        data-filter="biz"       onclick="filterServices('biz')"       data-i18n="filterBiz">Biashara</div>
+          <div class="chip"        data-filter="land"      onclick="filterServices('land')"      data-i18n="filterLand">Ardhi</div>
+        </div>
+        <div class="srv-grid reveal" id="services-grid"></div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats-section reveal">
+      <div class="wrap stats-grid">
+        <div class="stat"><span class="stat-n" data-target="50000">0</span><span>+</span><span class="stat-l" data-i18n="stat1Label">Watumiaji</span></div>
+        <div class="stat"><span class="stat-n" data-target="47">0</span><span class="stat-l" data-i18n="stat2Label">Kaunti</span></div>
+        <div class="stat"><span class="stat-n" data-target="120">0</span><span>+</span><span class="stat-l" data-i18n="stat3Label">Huduma</span></div>
+        <div class="stat"><span class="stat-n" data-target="98">0</span><span>%</span><span class="stat-l" data-i18n="stat4Label">Kuridhika</span></div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="section test-section">
+      <div class="wrap">
+        <div class="sec-hdr center reveal">
+          <span class="sec-label" data-i18n="testLabel">Wanachosema</span>
+          <h2 class="sec-title" data-i18n="testTitle">Wakenya Wanasema Nini?</h2>
+        </div>
+        <div class="test-grid reveal">
+          <div class="test-card">
+            <div class="stars">★★★★★</div>
+            <p data-i18n="t1Text">"Niliweza kupata leseni yangu ya NTSA bila kwenda cyber! Huduma Zetu iliniongoza hatua kwa hatua kwa Kiswahili."</p>
+            <div class="test-author">
+              <div class="test-av" style="background:#1a3a6e;">
+                <!-- Unsplash person photo -->
+                <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=92&h=92&q=80&auto=format&fit=crop&crop=faces" alt="Grace Mutua" loading="lazy"/>
+              </div>
+              <div>
+                <strong data-i18n="t1Name">Grace Mutua</strong>
+                <span data-i18n="t1Role">Mkulima, Machakos County</span>
+              </div>
+            </div>
+          </div>
+          <div class="test-card">
+            <div class="stars">★★★★★</div>
+            <p data-i18n="t2Text">"KRA ilikuwa ndoto mbaya. Sasa ninafanya peke yangu kwa dakika 5 tu kwenye Nokia yangu. Asante!"</p>
+            <div class="test-author">
+              <div class="test-av" style="background:#3a1010;">
+                <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=92&h=92&q=80&auto=format&fit=crop&crop=faces" alt="James Ochieng" loading="lazy"/>
+              </div>
+              <div>
+                <strong data-i18n="t2Name">James Ochieng</strong>
+                <span data-i18n="t2Role">Mfanyabiashara, Kisumu</span>
+              </div>
+            </div>
+          </div>
+          <div class="test-card">
+            <div class="stars">★★★★★</div>
+            <p data-i18n="t3Text">"Mtoto wangu alipata matokeo ya CBC. Niliomba HELB loan — yote kwa simu yangu bila kwenda popote."</p>
+            <div class="test-author">
+              <div class="test-av" style="background:#1a3050;">
+                <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=92&h=92&q=80&auto=format&fit=crop&crop=faces" alt="Faith Wanjiku" loading="lazy"/>
+              </div>
+              <div>
+                <strong data-i18n="t3Name">Faith Wanjiku</strong>
+                <span data-i18n="t3Role">Mwalimu, Nyeri County</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section reveal">
+      <div class="cta-photo"></div>
+      <div class="cta-overlay"></div>
+      <div class="wrap cta-inner">
+        <span class="sec-label" data-i18n="ctaLabel">Jiunge Nasi Leo</span>
+        <h2 class="cta-title">
+          <span data-i18n="ctaTitle1">Anza Sasa.</span><br>
+          <span class="hl-blue" data-i18n="ctaTitle2">Bila Laptop.</span>
+          <span class="hl-red" data-i18n="ctaTitle3">Bila Cyber.</span>
+        </h2>
+        <p data-i18n="ctaSub">Jiandikishe bure leo. Hakuna ada ya kila mwezi.</p>
+        <div class="cta-btns">
+          <button class="btn-p btn-lg" onclick="openSignup()" data-i18n="ctaBtn1">🚀 Jiandikishe Bure</button>
+          <button class="btn-s btn-lg" onclick="openSandbox()" data-i18n="ctaBtn2">💬 Jaribu AI Demo</button>
+        </div>
+        <p class="cta-note" data-i18n="ctaNote">📱 Inafanya kazi vizuri Android 8+ · Progressive Web App</p>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="wrap foot-inner">
+        <div class="foot-brand">
+          <span class="logo">Huduma Zetu <span class="logo-dot"></span></span>
+          <p data-i18n="footDesc">Huduma zote za serikali Kenya — simu yako tu.</p>
+          <div class="foot-social">
+            <span title="X / Twitter">𝕏</span>
+            <span title="Facebook">📘</span>
+            <span title="Instagram">📸</span>
+            <span title="YouTube">▶️</span>
+          </div>
+        </div>
+        <div class="foot-col">
+          <h4 data-i18n="footHuduma">Huduma</h4>
+          <a href="#" onclick="openServiceModal('ecitizen')">eCitizen</a>
+          <a href="#" onclick="openServiceModal('kra')">KRA iTax</a>
+          <a href="#" onclick="openServiceModal('ntsa')">NTSA</a>
+          <a href="#" onclick="openServiceModal('nhif')">NHIF / SHA</a>
+          <a href="#" onclick="openServiceModal('helb')">HELB</a>
+        </div>
+        <div class="foot-col">
+          <h4 data-i18n="footKampuni">Kampuni</h4>
+          <a href="#" data-i18n="footKuhusu">Kuhusu Sisi</a>
+          <a href="#" data-i18n="footKazi">Kazi</a>
+          <a href="#" data-i18n="footBlog">Blog</a>
+          <a href="#" onclick="openCyberFinder()" data-i18n="footCyber">Tafuta Cyber</a>
+        </div>
+        <div class="foot-col">
+          <h4 data-i18n="footMsaada">Msaada</h4>
+          <a href="#" data-i18n="footFaq">FAQ</a>
+          <a href="#" data-i18n="footPrivacy">Sera ya Faragha</a>
+          <a href="#" data-i18n="footTerms">Masharti ya Matumizi</a>
+          <a href="#" data-i18n="footSecurity">Usalama</a>
+        </div>
+      </div>
+      <div class="wrap foot-bottom">
+        <span data-i18n="footCopy">© 2025 Huduma Zetu Technologies Ltd.</span>
+        <span data-i18n="footMade">🇰🇪 Imetengenezwa Nairobi, Kenya</span>
+      </div>
+    </footer>
+  </div><!-- /view-landing -->
+
+  <!-- SANDBOX VIEW -->
+  <div id="view-sandbox" class="view">
+    <div class="sandbox-wrap wrap">
+      <div class="sandbox-hdr">
+        <button class="back-btn" onclick="showView('landing')">← <span data-i18n="bnHome">Nyumbani</span></button>
+        <div class="sandbox-title">
+          <span class="sandbox-tag" data-i18n="sandboxTag">Hali ya Maonyesho</span>
+          <span id="sandbox-service-name"></span>
+        </div>
+        <div class="lang-toggle">
+          <button class="ltb active ltb-sw" onclick="setLang('sw')">SW</button>
+          <button class="ltb ltb-en"        onclick="setLang('en')">EN</button>
+        </div>
+      </div>
+      <div class="sandbox-info">
+        <span>ℹ️</span>
+        <span id="sandbox-info-text" data-i18n="sandboxInfo">Uko katika hali ya maonyesho.</span>
+      </div>
+      <div class="sandbox-chips" id="sandbox-chips">
+        <button class="schip" onclick="startSandboxService('passport')">🛂 Passport</button>
+        <button class="schip" onclick="startSandboxService('kra')">💰 KRA</button>
+        <button class="schip" onclick="startSandboxService('ntsa')">🚗 NTSA</button>
+        <button class="schip" onclick="startSandboxService('helb')">🎓 HELB</button>
+        <button class="schip" onclick="startSandboxService('nhif')">🏥 NHIF/SHA</button>
+        <button class="schip" onclick="startSandboxService('cbc')">📚 CBC</button>
+        <button class="schip" onclick="startSandboxService('biz')">🏢 Biashara</button>
+        <button class="schip" onclick="startSandboxService('nid')">🪪 ID</button>
+      </div>
+      <div class="chat-area" id="chat-area">
+        <div class="chat-msg bot">
+          <div class="cm-name" data-i18n="aiName">Huduma Zetu AI 🤖</div>
+          <div class="cm-bubble" id="welcome-bubble" data-i18n="welcomeMsg">Habari! Mimi ni msaidizi wako.</div>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="chat-input" type="text" data-i18n-ph="chatPlaceholder" onkeydown="if(event.key==='Enter')sendChat()"/>
+        <button class="chat-mic" onclick="showToast(t('chatMicTip'),'info')" data-i18n-title="chatMicTip">🎙️</button>
+        <button class="chat-send" onclick="sendChat()">→</button>
+      </div>
+      <div class="sandbox-upsell">
+        <span id="sandbox-upsell-text" data-i18n-html="sandboxUpsell">💡 <strong>Jiandikishe bure</strong> kwa huduma kamili.</span>
+        <button class="btn-p" style="padding:8px 18px;font-size:13px;" onclick="openSignup()" id="sandbox-upsell-btn" data-i18n="sandboxUpsellBtn">Jiandikishe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING BOTTOM NAV -->
+  <div class="bottom-nav" id="bottom-nav">
+    <button class="bnav-btn active" onclick="showView('landing')" id="bn-home">
+      <span>🏠</span><span data-i18n="bnHome">Nyumbani</span>
+    </button>
+    <button class="bnav-btn" onclick="openSandbox()" id="bn-chat">
+      <span>💬</span><span data-i18n="bnChat">AI Msaada</span>
+    </button>
+    <button class="bnav-fab" onclick="openSignup()">+</button>
+    <button class="bnav-btn" onclick="openCyberFinder()" id="bn-cyber">
+      <span>📍</span><span data-i18n="bnCyber">Cyber</span>
+    </button>
+    <button class="bnav-btn" onclick="openSignup()" id="bn-profile">
+      <span>👤</span><span data-i18n="bnAccount">Akaunti</span>
+    </button>
+  </div>
+
+</div><!-- /main-app -->
+
+<!-- SIGN UP MODAL -->
+<div id="modal-signup" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div>
+        <h3 class="modal-title" id="auth-modal-title" data-i18n="authTitle">Fungua Akaunti</h3>
+        <p class="modal-sub" id="auth-modal-sub" data-i18n="authSub">Bure · Bila ada ya kila mwezi</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-signup')">✕</button>
+    </div>
+    <div class="modal-body" id="auth-body"></div>
+  </div>
+</div>
+
+<!-- SERVICE MODAL -->
+<div id="modal-service" class="modal-overlay hidden">
+  <div class="modal-box modal-wide">
+    <div class="modal-hdr">
+      <h3 class="modal-title" id="svc-modal-title">Huduma</h3>
+      <button class="modal-close" onclick="closeModal('modal-service')">✕</button>
+    </div>
+    <div class="modal-body" id="svc-modal-body"></div>
+  </div>
+</div>
+
+<!-- CYBER FINDER MODAL -->
+<div id="modal-cyber" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div>
+        <h3 class="modal-title" id="cyber-modal-title" data-i18n="cyberTitle">📍 Tafuta Cyber Café</h3>
+        <p class="modal-sub" id="cyber-modal-sub" data-i18n="cyberSub">Cyber zilizoidhinishwa karibu nawe</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-cyber')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg">
+        <input class="finput" type="text" id="cyber-input" data-i18n-ph="cyberPlaceholder" placeholder="Weka mji au mtaa wako..."/>
+      </div>
+      <button class="btn-p full-btn" id="cyber-search-btn" onclick="searchCyber()" data-i18n="cyberSearchBtn" style="margin-bottom:16px;">🔍 Tafuta</button>
+      <div id="cyber-results"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
